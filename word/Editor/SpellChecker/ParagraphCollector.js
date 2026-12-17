@@ -37,6 +37,9 @@
 	const NON_LETTER_SYMBOLS = [];
 	NON_LETTER_SYMBOLS[0x00A0] = 1;
 	NON_LETTER_SYMBOLS[0x00AE] = 1;
+	// Zero-width space: an ixc-marker is pasted as a hyperlink holding a single U+200B (see _insertIxcMarker in
+	// wordcopypaste.js). It must end a word, otherwise it is glued to the next word ("<U+200B>Liver") and flagged as misspelled.
+	NON_LETTER_SYMBOLS[0x200B] = 1;
 	
 	function isNonLetter(code)
 	{
