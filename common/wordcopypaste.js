@@ -1365,6 +1365,16 @@ CopyProcessor.prototype =
                 tblStyle += this._MarginToStyle(Pr.TableCellMar, "mso-padding-alt");
             if(null != Pr.TableBorders)
                 tblStyle += this._BordersToStyle(Pr.TableBorders, true, false);
+            // Preferred table width (the editor's "100%" etc.). Without this the copied HTML
+            // carries only per-cell widths and the table-level width is lost.
+            var tblW = Pr.TableW;
+            if (tblW && null != tblW.W)
+            {
+                if (tblwidth_Pct === tblW.Type && tblW.W > 0)
+                    tblStyle += "width:" + tblW.W + "%;";
+                else if (tblwidth_Mm === tblW.Type && tblW.W > 0.001)
+                    tblStyle += "width:" + (tblW.W * g_dKoef_mm_to_pt) + "pt;";
+            }
         }
 		//ищем cellSpacing
         var bAddSpacing = false;
