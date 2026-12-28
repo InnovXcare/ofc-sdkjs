@@ -2754,6 +2754,7 @@ CTable.prototype.Copy = function(Parent, DrawingDocument, oPr)
 {
 	var TableGrid = this.private_CopyTableGrid();
 	var Table     = new CTable(this.DrawingDocument, Parent, this.Inline, 0, 0, TableGrid, this.bPresentation);
+	Table.TableWidthRange = this.TableWidthRange;
 
 	Table.Set_Distance(this.Distance.L, this.Distance.T, this.Distance.R, this.Distance.B);
 	Table.Set_PositionH(this.PositionH.RelativeFrom, this.PositionH.Align, this.PositionH.Value);
