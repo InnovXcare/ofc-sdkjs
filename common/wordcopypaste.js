@@ -1114,24 +1114,6 @@ CopyProcessor.prototype =
 		}
         return res;
     },
-    _MergeProp : function(elem1, elem2)
-    {
-        if( !elem1 || !elem2 )
-        {
-            return;
-        }
-
-        var p, v;
-        for(p in elem2)
-        {
-            if(elem2.hasOwnProperty(p) && !elem1.hasOwnProperty(p))
-            {
-                v = elem2[p];
-                if(null != v)
-                    elem1[p] = v;
-            }
-        }
-    },
     CopyCell : function(tr, cell, tablePr, width, rowspan)
     {
         var tc = new CopyElement("td");
@@ -1180,12 +1162,7 @@ CopyProcessor.prototype =
             if (c_oAscShdNil !== tablePr.Shd.Value && (null != tablePr.Shd.Color || null != tablePr.Shd.Unifill))
                 tcStyle += "background-color:" + this.RGBToCSS(tablePr.Shd.Color, tablePr.Shd.Unifill) + ";";
         }
-        var oCellMar = {};
-        if(null != cellPr && null != cellPr.TableCellMar)
-            this._MergeProp(oCellMar, cellPr.TableCellMar);
-        if(null != tablePr && null != tablePr.TableCellMar)
-            this._MergeProp(oCellMar, tablePr.TableCellMar);
-        tcStyle += this._MarginToStyle(oCellMar, "padding");
+        tcStyle += this._MarginToStyle(cell.GetMargins(true), "padding");
 
         var oCellBorder = cell.Get_Borders();
         tcStyle += this._BordersToStyle(oCellBorder, false, false);
@@ -1365,6 +1342,16 @@ CopyProcessor.prototype =
                 tblStyle += this._MarginToStyle(Pr.TableCellMar, "mso-padding-alt");
             if(null != Pr.TableBorders)
                 tblStyle += this._BordersToStyle(Pr.TableBorders, true, false);
+            // Preferred table width (the editor's "100%" etc.). Without this the copied HTML
+            // carries only per-cell widths and the table-level width is lost.
+            var tblW = Pr.TableW;
+            if (tblW && null != tblW.W)
+            {
+                if (tblwidth_Pct === tblW.Type && tblW.W > 0)
+                    tblStyle += "width:" + tblW.W + "%;";
+                else if (tblwidth_Mm === tblW.Type && tblW.W > 0.001)
+                    tblStyle += "width:" + (tblW.W * g_dKoef_mm_to_pt) + "pt;";
+            }
         }
 		//ищем cellSpacing
         var bAddSpacing = false;
