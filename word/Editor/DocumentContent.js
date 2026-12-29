@@ -7965,8 +7965,8 @@ CDocumentContent.prototype.Read_FromBinary2 = function(Reader)
 	{
 		if (parent.SetDocumentContent)
 			parent.SetDocumentContent(this);
-		else
-			this.Parent = parent;
+		else if (parent.Get_TableStyleForPara)
+			this.Parent = parent; // A forward-referenced parent id (e.g. a new header/footer) can hit an unrelated object; the owner re-parents us on its own read.
 	}
 	
 	this.TurnOffInnerWrap = Reader.GetBool();
